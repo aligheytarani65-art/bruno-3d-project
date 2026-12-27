@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 144" width="640" height="144">
+  <defs>
+    <linearGradient id="boxBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#140b0a"/>
+      <stop offset="50%" stop-color="#291112"/>
+      <stop offset="100%" stop-color="#0f0e14"/>
+    </linearGradient>
+    <linearGradient id="boxGold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#dc2626"/>
+      <stop offset="50%" stop-color="#facc15"/>
+      <stop offset="100%" stop-color="#dc2626"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="632" height="136" rx="18" fill="url(#boxBg)" stroke="url(#boxGold)" stroke-width="5"/>
+  <rect x="18" y="14" width="604" height="4" rx="2" fill="#facc15" opacity="0.8"/>
+  <rect x="18" y="126" width="604" height="4" rx="2" fill="#ef4444" opacity="0.85"/>
+  <text x="320" y="68" text-anchor="middle" direction="rtl" font-family="Tahoma, Vazirmatn, Arial, sans-serif" font-weight="900" font-size="40" fill="#fef08a">باشگاه بوکس VIP</text>
+  <text x="320" y="108" text-anchor="middle" direction="rtl" font-family="Tahoma, Vazirmatn, Arial, sans-serif" font-weight="700" font-size="21" fill="#fca5a5">رینگ حرفه‌ای · کیسه چرم متحرک · کمربند قهرمانی طلا</text>
+  <text x="58" y="84" text-anchor="middle" font-size="40">🥊</text>
+  <text x="582" y="84" text-anchor="middle" font-size="38">🏆</text>
+</svg>

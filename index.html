@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>آفرود سه‌بعدی در سه منطقه: جنگل، کویر و دریا</title>
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg" />
+  <link rel="stylesheet" href="css/style.css?v=6" />
+</head>
+<body>
+
+  <!-- =========================================================
+       HTML — بوم سه‌بعدی و رابط کاربری
+       ========================================================= -->
+  <canvas id="gl-canvas"></canvas>
+
+  <div class="hud-top">
+    <div class="brand-card">
+      <div class="brand-badge">4×4</div>
+      <div class="brand-text">
+        <h1>جزیره آفرود سه‌بعدی</h1>
+        <div class="biome-badge" id="biome-indicator">🧭 مرکز جزیره</div>
+      </div>
+    </div>
+
+    <div class="hud-actions">
+      <div class="pill-stat" title="اشیای واژگون‌شده">
+        <span class="label">تخریب</span>
+        <span id="score-val">0 / 0</span>
+      </div>
+      <div class="fuel-pill" id="fuel-pill" title="میزان بنزین (در پمپ بنزین پر کن)">
+        <span>⛽</span>
+        <div class="fuel-track"><div class="fuel-fill" id="fuel-fill"></div></div>
+        <span id="fuel-val">100%</span>
+      </div>
+      <button class="wallet-pill" id="wallet-pill" title="کارتخوان و موجودی کیف پول (P)">💳 <span id="wallet-val">۵۰۰,۰۰۰ ت</span></button>
+      <button class="fuel-can-pill" id="btn-use-can" title="استفاده از گالن بنزین یدک (F)">🛢 <span id="can-count">0</span></button>
+      <div class="pill-stat" title="سرعت">
+        <span class="label">سرعت</span>
+        <span id="speed-val">0 km/h</span>
+      </div>
+      <button class="icon-btn" id="btn-walk" title="پیاده شدن / سوار شدن با بتمن (G)">🦇 بتمن پیاده</button>
+      <button class="icon-btn" id="btn-cockpit" title="دوربین داخل کابین (M)">🚘 کابین</button>
+      <button class="icon-btn" id="btn-weather" title="تغییر آب‌وهوا (U)">☀️ صاف</button>
+      <button class="icon-btn" id="btn-shutter" title="کرکره برقی پارکینگ با رمز (O)">🪟 کرکره باز</button>
+      <button class="icon-btn" id="btn-house-in" title="دیدن داخل ویلا (V)">🛋 داخل خونه</button>
+      <button class="icon-btn" id="btn-house-door" title="آکاردیونی و کارت رمزی در ویلا (J)">💳 در ویلا</button>
+      <button class="icon-btn" id="btn-cafe-in" title="ورود به بازرگانی محسن جعفری — پیچ و مهره (B)">🔩 بازرگانی جعفری</button>
+      <button class="icon-btn" id="btn-cafe-shutter" title="باز و بسته کردن کرکره برقی رمزی بازرگانی محسن جعفری">🔒 کرکره بازرگانی</button>
+      <button class="icon-btn" id="btn-bowl" title="سالن اختصاصی بولینگ VIP (I)">🎳 بولینگ</button>
+      <button class="icon-btn" id="btn-bowl-shutter" title="باز و بسته کردن کرکره برقی سالن بولینگ">🔒 کرکره بولینگ</button>
+      <button class="icon-btn" id="btn-gold" title="طلافروشی سلطنتی: ویترین طلا، در اصلی رمزی، در کوچک خزانه رمزی و گاوصندوق بازشونده">💍 طلافروشی</button>
+      <button class="icon-btn" id="btn-bank" title="بانک مرکزی سلطنتی، ۲ عابر بانک فعال و خزانه دایره‌ای رمزی">🏦 بانک</button>
+      <button class="icon-btn" id="btn-golf" title="باشگاه گلف سلطنتی با گلف‌کارت طلایی و پرتاب واقعی توپ">⛳ گلف</button>
+      <button class="icon-btn" id="btn-wardrobe" title="اتاق پرو VIP — تعویض واقعی ۱۰ لباس سه‌بعدی (۸ بتمن + جوکر و رابین لگویی)">🦇 پرو لباس</button>
+      <button class="icon-btn" id="btn-cb1300" title="نمایشگاه VIP هوندا CB1300 — موتور ۱۳۰۰ سی‌سی با تک‌چرخ و تعویض ۳ رنگ کلاسیک (کلید 6)">🏍 CB1300</button>
+      <button class="icon-btn" id="btn-pool" title="مجموعه استخر بی‌نهایت و رختکن واقعی VIP (دوش بارانی، لاکر چوب گردو، آبشار نورانی و شنای واقعی)">🏊 استخر و رختکن</button>
+      <button class="icon-btn" id="btn-boxing" title="باشگاه بوکس لاکچری VIP (رینگ حرفه‌ای، کیسه بوکس چرم متحرک، اسپارینگ و کمربند طلا)">🥊 بوکس VIP</button>
+      <button class="icon-btn" id="btn-pingpong" title="کلوب پینگ‌پنگ رویال (دو میز طلایی و سبز زمردی با طراحی عاجی و بازی زنده مقابل AI)" style="border-color:rgba(16,185,129,0.72);background:linear-gradient(135deg,rgba(6,78,59,0.88),rgba(180,130,22,0.55));color:#fef9c3;">🏓 پینگ‌پنگ رویال</button>
+      <button class="icon-btn" id="btn-vault" title="جعبه محرمانه تمام رمزها — فقط با تشخیص چهره باز می‌شود!">🔐 جعبه رمزها</button>
+      <button class="icon-btn" id="btn-yacht-sail" title="سوار شدن و حرکت دادن ابرکشتی روی دریا">⚓ رانندگی کشتی</button>
+      <button class="icon-btn" id="btn-cctv" title="دوربین مداربسته (C)">📹 دوربین</button>
+      <button class="icon-btn" id="btn-drone" title="پهپاد نظارتی — نمای کل جزیره">🛸 پهپاد</button>
+      <button class="icon-btn" id="btn-gala" title="حالت گالای طلایی — نور و قاب لاکچری">🥂 حالت گالا</button>
+      <button class="icon-btn" id="btn-time" title="تغییر زمان روز">☀️ روز</button>
+      <button class="icon-btn" id="btn-sound" title="صدا">🔇 صدا</button>
+      <button class="icon-btn" id="btn-reset" title="بازنشانی (R)">↺ ریست</button>
+    </div>
+  </div>
+
+  <!-- نوار تعویض بین ۵ ماشین و موتور هوندا CB1300 -->
+  <div class="garage-bar" id="garage-bar">
+    <button class="car-tab active" data-car="0"><kbd>1</kbd> 🚙 آفرود <span class="park-dot"></span></button>
+    <button class="car-tab parked" data-car="1"><kbd>2</kbd> 🏎 مسابقه‌ای <span class="park-dot"></span></button>
+    <button class="car-tab parked" data-car="2"><kbd>3</kbd> 🦇 بتمن <span class="park-dot"></span></button>
+    <button class="car-tab parked" data-car="3"><kbd>4</kbd> 🔴 بنز <span class="park-dot"></span></button>
+    <button class="car-tab parked" data-car="4"><kbd>5</kbd> 🟢 جی‌کلاس <span class="park-dot"></span></button>
+    <button class="car-tab parked" data-car="5"><kbd>6</kbd> 🏍 CB1300 <span class="park-dot"></span></button>
+  </div>
+
+  <!-- نوار شیک نمایشگاه و رنگ‌بندی + تک‌چرخ هوندا CB1300 -->
+  <div id="cb1300-bar" style="position:fixed;bottom:98px;left:50%;transform:translateX(-50%);z-index:22;display:none;gap:6px;align-items:center;background:rgba(11,15,26,0.90);border:1.5px solid rgba(250,204,21,0.65);box-shadow:0 8px 28px rgba(0,0,0,0.48),0 0 18px rgba(239,68,68,0.22);backdrop-filter:blur(10px);padding:6px 10px;border-radius:999px;font-size:12px;color:#fef08a;white-space:nowrap;">
+    <span style="font-weight:900;margin-left:4px;">🏍 CB1300:</span>
+    <button class="cb-col-btn" data-livery="classic" style="border:1.5px solid #fde047;background:linear-gradient(135deg,#dc2626 50%,#f8fafc 50%);color:#0f172a;padding:3px 9px;border-radius:999px;font-weight:800;font-family:inherit;font-size:11px;cursor:pointer;">قرمز-سفید</button>
+    <button class="cb-col-btn" data-livery="blackgold" style="border:1px solid rgba(250,204,21,0.5);background:linear-gradient(135deg,#111827 55%,#eab308 55%);color:#fef08a;padding:3px 9px;border-radius:999px;font-weight:800;font-family:inherit;font-size:11px;cursor:pointer;">مشکی-طلایی</button>
+    <button class="cb-col-btn" data-livery="bluewhite" style="border:1px solid rgba(250,204,21,0.5);background:linear-gradient(135deg,#1d4ed8 50%,#f8fafc 50%);color:#0f172a;padding:3px 9px;border-radius:999px;font-weight:800;font-family:inherit;font-size:11px;cursor:pointer;">آبی-سفید</button>
+    <button id="cb-wheelie-btn" style="border:1px solid #f97316;background:linear-gradient(135deg,#ea580c,#b91c1c);color:#fff;padding:3px 10px;border-radius:999px;font-weight:900;font-family:inherit;font-size:11px;cursor:pointer;">🔥 تک‌چرخ (Shift)</button>
+  </div>
+
+  <!-- نوار تعاملی مجموعه استخر مرمر و رختکن کارتی VIP -->
+  <div id="pool-bar" style="position:fixed;bottom:98px;left:50%;transform:translateX(-50%);z-index:22;display:none;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:96vw;background:rgba(6,24,36,0.92);border:1.5px solid rgba(34,211,238,0.65);box-shadow:0 8px 28px rgba(0,0,0,0.48),0 0 18px rgba(34,211,238,0.22);backdrop-filter:blur(10px);padding:6px 11px;border-radius:999px;font-size:12px;color:#e0f2fe;white-space:nowrap;">
+    <span style="font-weight:900;color:#fef08a;">🏊 استخر و رختکن VIP:</span>
+    <button id="pool-card-btn" style="border:1px solid #facc15;background:linear-gradient(135deg,#92400e,#78350f);color:#fef08a;padding:3px 10px;border-radius:999px;font-weight:900;font-family:inherit;font-size:11px;cursor:pointer;">💳 کارت رختکن</button>
+    <button id="pool-swim-btn" style="border:1px solid #22d3ee;background:linear-gradient(135deg,#0891b2,#0369a1);color:#fff;padding:3px 9px;border-radius:999px;font-weight:800;font-family:inherit;font-size:11px;cursor:pointer;">🏊 شنا در آب</button>
+    <button id="pool-locker-btn" style="border:1px solid #eab308;background:rgba(120,53,15,0.85);color:#fef08a;padding:3px 9px;border-radius:999px;font-weight:800;font-family:inherit;font-size:11px;cursor:pointer;">🚪 رفتن به رختکن</button>
+    <button id="pool-outfit-btn" style="border:1px solid rgba(255,255,255,0.35);background:rgba(30,41,59,0.9);color:#f8fafc;padding:3px 9px;border-radius:999px;font-weight:800;font-family:inherit;font-size:11px;cursor:pointer;">🥼 حوله VIP</button>
+    <button id="pool-shower-btn" style="border:1px solid rgba(125,211,252,0.55);background:rgba(15,23,42,0.9);color:#7dd3fc;padding:3px 9px;border-radius:999px;font-weight:800;font-family:inherit;font-size:11px;cursor:pointer;">🚿 دوش بارانی: خاموش</button>
+    <button id="pool-led-btn" style="border:1px solid rgba(250,204,21,0.55);background:rgba(15,23,42,0.9);color:#fde047;padding:3px 9px;border-radius:999px;font-weight:800;font-family:inherit;font-size:11px;cursor:pointer;">💡 نور: فیروزه‌ای</button>
+    <button id="pool-exit-btn" style="border:1px solid rgba(248,113,113,0.5);background:rgba(127,29,29,0.85);color:#fee2e2;padding:3px 8px;border-radius:999px;font-weight:800;font-family:inherit;font-size:11px;cursor:pointer;">✖ بستن</button>
+  </div>
+
+  <!-- پنل کارت الکترونیکی هوشمند رختکن VIP -->
+  <div id="pool-card-panel" style="position:fixed;top:158px;right:14px;z-index:24;display:none;width:276px;background:rgba(7,15,26,0.93);border:1.5px solid rgba(250,204,21,0.55);border-radius:18px;padding:12px;backdrop-filter:blur(14px);box-shadow:0 16px 40px rgba(0,0,0,0.58),0 0 22px rgba(34,211,238,0.16);color:#f8fafc;direction:rtl;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+      <span style="font-size:12px;font-weight:900;color:#fef08a;">💳 کارت هوشمند رختکن VIP</span>
+      <button id="pc-close-btn" style="border:none;background:rgba(255,255,255,0.1);color:#e2e8f0;width:22px;height:22px;border-radius:999px;cursor:pointer;font-size:11px;">✖</button>
+    </div>
+    <!-- گرافیک واقعی کارت الکترونیکی RFID -->
+    <div id="pc-card-visual" style="position:relative;border-radius:14px;padding:12px 13px;background:linear-gradient(135deg,#1e293b 0%,#0f172a 48%,#78350f 100%);border:1.5px solid rgba(250,204,21,0.75);box-shadow:inset 0 1px 0 rgba(255,255,255,0.28),0 8px 18px rgba(0,0,0,0.45);margin-bottom:9px;overflow:hidden;">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <div style="font-size:10px;letter-spacing:0.6px;color:#fde68a;font-weight:800;">ROYAL AQUA SPA · VIP</div>
+          <div id="pc-tier-label" style="font-size:13px;font-weight:900;color:#fef08a;">کارت طلایی رویال</div>
+        </div>
+        <div style="width:28px;height:22px;border-radius:5px;background:linear-gradient(135deg,#fde047,#b45309);border:1px solid #fef9c3;display:flex;align-items:center;justify-content:center;font-size:10px;color:#451a03;font-weight:900;">NFC</div>
+      </div>
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-top:16px;">
+        <div>
+          <div style="font-size:9px;color:#cbd5e1;">شماره عضویت</div>
+          <div style="font-size:12px;font-weight:800;letter-spacing:1.2px;color:#fff;font-family:monospace;">VIP • 4088 • 2026</div>
+        </div>
+        <div style="text-align:left;">
+          <div style="font-size:9px;color:#cbd5e1;">کمد اختصاصی</div>
+          <div id="pc-locker-num" style="font-size:17px;font-weight:900;color:#67e8f9;line-height:1;">#۰۴</div>
+        </div>
+      </div>
+      <div id="pc-status-line" style="margin-top:8px;font-size:10px;font-weight:800;color:#fca5a5;background:rgba(0,0,0,0.34);padding:3px 7px;border-radius:999px;display:inline-block;">🔒 درب رختکن قفل است — کارت را اسکن کنید</div>
+    </div>
+    <!-- انتخاب نوع کارت -->
+    <div style="display:flex;gap:4px;margin-bottom:8px;">
+      <button class="pc-tier-btn" data-tier="silver" style="flex:1;padding:3px 4px;border-radius:8px;border:1px solid rgba(148,163,184,0.6);background:#334155;color:#e2e8f0;font-size:10px;font-weight:800;font-family:inherit;cursor:pointer;">نقره‌ای</button>
+      <button class="pc-tier-btn" data-tier="gold" style="flex:1;padding:3px 4px;border-radius:8px;border:1.5px solid #facc15;background:#78350f;color:#fef08a;font-size:10px;font-weight:900;font-family:inherit;cursor:pointer;">طلایی</button>
+      <button class="pc-tier-btn" data-tier="black" style="flex:1;padding:3px 4px;border-radius:8px;border:1px solid rgba(34,211,238,0.65);background:#020617;color:#67e8f9;font-size:10px;font-weight:800;font-family:inherit;cursor:pointer;">بلک VIP</button>
+    </div>
+    <!-- انتخاب شماره کمد (#1 تا #8) -->
+    <div style="font-size:10px;color:#cbd5e1;margin-bottom:4px;font-weight:700;">انتخاب کمد اختصاصی (هر کمد قفل مستقل دارد):</div>
+    <div id="pc-locker-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:9px;">
+      <button class="pc-lock-btn" data-lck="0" style="padding:4px 0;border-radius:7px;border:1px solid rgba(255,255,255,0.22);background:rgba(30,41,59,0.85);color:#e2e8f0;font-size:11px;font-weight:800;font-family:inherit;cursor:pointer;">#۱</button>
+      <button class="pc-lock-btn" data-lck="1" style="padding:4px 0;border-radius:7px;border:1px solid rgba(255,255,255,0.22);background:rgba(30,41,59,0.85);color:#e2e8f0;font-size:11px;font-weight:800;font-family:inherit;cursor:pointer;">#۲</button>
+      <button class="pc-lock-btn" data-lck="2" style="padding:4px 0;border-radius:7px;border:1px solid rgba(255,255,255,0.22);background:rgba(30,41,59,0.85);color:#e2e8f0;font-size:11px;font-weight:800;font-family:inherit;cursor:pointer;">#۳</button>
+      <button class="pc-lock-btn" data-lck="3" style="padding:4px 0;border-radius:7px;border:1.5px solid #22d3ee;background:rgba(8,145,178,0.55);color:#fef08a;font-size:11px;font-weight:900;font-family:inherit;cursor:pointer;">#۴</button>
+      <button class="pc-lock-btn" data-lck="4" style="padding:4px 0;border-radius:7px;border:1px solid rgba(255,255,255,0.22);background:rgba(30,41,59,0.85);color:#e2e8f0;font-size:11px;font-weight:800;font-family:inherit;cursor:pointer;">#۵</button>
+      <button class="pc-lock-btn" data-lck="5" style="padding:4px 0;border-radius:7px;border:1px solid rgba(255,255,255,0.22);background:rgba(30,41,59,0.85);color:#e2e8f0;font-size:11px;font-weight:800;font-family:inherit;cursor:pointer;">#۶</button>
+      <button class="pc-lock-btn" data-lck="6" style="padding:4px 0;border-radius:7px;border:1px solid rgba(255,255,255,0.22);background:rgba(30,41,59,0.85);color:#e2e8f0;font-size:11px;font-weight:800;font-family:inherit;cursor:pointer;">#۷</button>
+      <button class="pc-lock-btn" data-lck="7" style="padding:4px 0;border-radius:7px;border:1px solid rgba(255,255,255,0.22);background:rgba(30,41,59,0.85);color:#e2e8f0;font-size:11px;font-weight:800;font-family:inherit;cursor:pointer;">#۸</button>
+    </div>
+    <!-- دکمه‌های تعاملی اسکن کارت و بازکردن کمد -->
+    <div style="display:flex;flex-direction:column;gap:5px;">
+      <button id="pc-scan-door-btn" style="width:100%;padding:6px 8px;border-radius:9px;border:1.5px solid #22d3ee;background:linear-gradient(135deg,#0891b2,#0e7490);color:#fff;font-size:11px;font-weight:900;font-family:inherit;cursor:pointer;">📲 اسکن کارت روی درب کشویی رختکن</button>
+      <button id="pc-toggle-locker-btn" style="width:100%;padding:6px 8px;border-radius:9px;border:1.5px solid #facc15;background:linear-gradient(135deg,#b45309,#78350f);color:#fef08a;font-size:11px;font-weight:900;font-family:inherit;cursor:pointer;">🔓 تپ کارت روی کمد #۰۴ (باز / بسته)</button>
+      <button id="pc-towel-btn" style="width:100%;padding:5px 8px;border-radius:9px;border:1px solid rgba(255,255,255,0.28);background:rgba(30,41,59,0.92);color:#e2e8f0;font-size:11px;font-weight:800;font-family:inherit;cursor:pointer;">🥼 برداشتن حوله / تعویض لباس داخل کمد</button>
+    </div>
+  </div>
+
+  <!-- نوار کنترل کلوب پینگ‌پنگ رویال (۳ میز + راکت بدون حلقه زرد + مدال و کاپ افتخارات!) -->
+  <div id="pp-bar" style="position:fixed;bottom:94px;left:50%;transform:translateX(-50%);z-index:23;display:none;flex-wrap:wrap;justify-content:center;gap:4px 6px;align-items:center;background:rgba(7,32,27,0.94);border:1.5px solid rgba(229,184,66,0.78);box-shadow:0 12px 34px rgba(0,0,0,0.52),0 0 22px rgba(16,185,129,0.22);backdrop-filter:blur(12px);padding:6px 12px;border-radius:16px;font-size:10.5px;color:#fef3c7;direction:rtl;max-width:97vw;width:max-content;white-space:nowrap;">
+    <span style="font-weight:900;color:#fde68a;">🏓 پینگ‌پنگ:</span>
+    <span id="pp-stat" style="font-weight:900;color:#fef9c3;background:rgba(16,185,129,0.22);border:1px solid rgba(229,184,66,0.45);padding:2px 8px;border-radius:999px;font-size:10.5px;">شما ۰ : ۰ AI · رالی: ۰</span>
+    <span id="pp-awards-pill" style="font-weight:900;color:#fef08a;background:rgba(180,130,22,0.28);border:1px solid rgba(250,204,21,0.55);padding:2px 8px;border-radius:999px;font-size:10.5px;">🥇 ۰ مدال · 🏆 ۰ کاپ</span>
+    <button id="pp-tbl-gold" style="border:1.5px solid #fde047;background:linear-gradient(135deg,#f5d061,#b8860b);color:#1f1604;padding:3px 8px;border-radius:999px;font-weight:900;font-family:inherit;font-size:10.5px;cursor:pointer;">🟡 طلایی</button>
+    <button id="pp-tbl-green" style="border:1.5px solid #34d399;background:linear-gradient(135deg,#109168,#064e3b);color:#ecfdf5;padding:3px 8px;border-radius:999px;font-weight:900;font-family:inherit;font-size:10.5px;cursor:pointer;">🟢 سبز</button>
+    <button id="pp-tbl-blue" style="border:1.5px solid #93c5fd;background:linear-gradient(135deg,#1d4ed8,#1e3a8a);color:#eff6ff;padding:3px 8px;border-radius:999px;font-weight:900;font-family:inherit;font-size:10.5px;cursor:pointer;">🔵 آبی رویال</button>
+    <span style="display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:999px;background:rgba(255,255,255,0.08);border:1px solid rgba(229,184,66,0.35);">
+      <span style="font-size:10px;font-weight:800;color:#a7f3d0;">راکت:</span>
+      <button class="pp-pad-col" data-pcol="0" title="طلایی رویال" style="width:15px;height:15px;border-radius:50%;border:2px solid #fff;background:#e8bc46;cursor:pointer;padding:0;"></button>
+      <button class="pp-pad-col" data-pcol="1" title="زمردی" style="width:15px;height:15px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.5);background:#109168;cursor:pointer;padding:0;"></button>
+      <button class="pp-pad-col" data-pcol="2" title="یاقوتی" style="width:15px;height:15px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.5);background:#b91c1c;cursor:pointer;padding:0;"></button>
+      <button class="pp-pad-col" data-pcol="3" title="لاجوردی" style="width:15px;height:15px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.5);background:#2563eb;cursor:pointer;padding:0;"></button>
+      <button class="pp-pad-col" data-pcol="4" title="رزگلد" style="width:15px;height:15px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.5);background:#d97a7e;cursor:pointer;padding:0;"></button>
+    </span>
+    <button id="pp-serve-btn" style="border:1px solid #34d399;background:#0f766e;color:#fff;padding:3px 8px;border-radius:999px;font-weight:900;font-family:inherit;font-size:10.5px;cursor:pointer;">▶ سرویس</button>
+    <button id="pp-fore-btn" style="border:1px solid rgba(229,184,66,0.55);background:rgba(180,130,22,0.32);color:#fef08a;padding:3px 7px;border-radius:999px;font-weight:800;font-family:inherit;font-size:10.5px;cursor:pointer;">فورهند</button>
+    <button id="pp-back-btn" style="border:1px solid rgba(52,211,153,0.55);background:rgba(6,78,59,0.72);color:#d1fae5;padding:3px 7px;border-radius:999px;font-weight:800;font-family:inherit;font-size:10.5px;cursor:pointer;">بک‌هند</button>
+    <button id="pp-smash-btn" style="border:1px solid #fb923c;background:linear-gradient(135deg,#d97706,#9a3412);color:#fff;padding:3px 8px;border-radius:999px;font-weight:900;font-family:inherit;font-size:10.5px;cursor:pointer;">⚡ اسمش</button>
+    <button id="pp-trophy-btn" style="border:1px solid #fde047;background:rgba(161,98,7,0.55);color:#fef08a;padding:3px 8px;border-radius:999px;font-weight:900;font-family:inherit;font-size:10.5px;cursor:pointer;">🏆 ویترین کاپ</button>
+    <button id="pp-view-btn" style="border:1px solid rgba(255,255,255,0.28);background:rgba(15,23,42,0.78);color:#e2e8f0;padding:3px 7px;border-radius:999px;font-weight:800;font-family:inherit;font-size:10.5px;cursor:pointer;">🎥 کل سالن</button>
+    <button id="pp-exit-btn" style="border:1px solid rgba(248,113,113,0.55);background:rgba(127,29,29,0.85);color:#fee2e2;padding:3px 7px;border-radius:999px;font-weight:900;font-family:inherit;font-size:10.5px;cursor:pointer;">✖ بستن</button>
+  </div>
+
+  <!-- نوار تعاملی باشگاه بوکس لاکچری VIP -->
+  <div id="boxing-bar" style="position:fixed;bottom:98px;left:50%;transform:translateX(-50%);z-index:22;display:none;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:96vw;background:rgba(20,10,12,0.92);border:1.5px solid rgba(239,68,68,0.68);box-shadow:0 8px 28px rgba(0,0,0,0.52),0 0 18px rgba(250,204,21,0.22);backdrop-filter:blur(10px);padding:6px 11px;border-radius:999px;font-size:12px;color:#fef08a;white-space:nowrap;">
+    <span style="font-weight:900;">🥊 بوکس VIP:</span>
+    <span id="bx-stat" style="background:rgba(255,255,255,0.08);border:1px solid rgba(250,204,21,0.3);padding:2px 8px;border-radius:999px;font-size:11px;color:#f8fafc;">کمبو: ۰ · قدرت: ۰ kg · راند ۱ (۰۱:۰۰)</span>
+    <button id="bx-jab-btn" style="border:1px solid #facc15;background:linear-gradient(135deg,#b91c1c,#7f1d1d);color:#fff;padding:3px 9px;border-radius:999px;font-weight:800;font-family:inherit;font-size:11px;cursor:pointer;">👊 جب (Space)</button>
+    <button id="bx-cross-btn" style="border:1px solid #fb923c;background:linear-gradient(135deg,#ea580c,#9a3412);color:#fff;padding:3px 9px;border-radius:999px;font-weight:800;font-family:inherit;font-size:11px;cursor:pointer;">💥 کراس</button>
+    <button id="bx-upper-btn" style="border:1px solid #fde047;background:linear-gradient(135deg,#ca8a04,#854d0e);color:#fff;padding:3px 9px;border-radius:999px;font-weight:800;font-family:inherit;font-size:11px;cursor:pointer;">⚡ آپرکات</button>
+    <button id="bx-combo-btn" style="border:1px solid #ef4444;background:linear-gradient(135deg,#dc2626,#b91c1c,#d97706);color:#fff;padding:3px 10px;border-radius:999px;font-weight:900;font-family:inherit;font-size:11px;cursor:pointer;">🔥 کمبو ۳تایی</button>
+    <button id="bx-mode-btn" style="border:1px solid rgba(250,204,21,0.55);background:rgba(15,23,42,0.9);color:#fef08a;padding:3px 9px;border-radius:999px;font-weight:800;font-family:inherit;font-size:11px;cursor:pointer;">🎯 کیسه چرم</button>
+    <button id="bx-bell-btn" style="border:1px solid rgba(255,255,255,0.35);background:rgba(30,41,59,0.9);color:#fde047;padding:3px 8px;border-radius:999px;font-weight:800;font-family:inherit;font-size:11px;cursor:pointer;">🔔 زنگ</button>
+    <button id="bx-exit-btn" style="border:1px solid rgba(248,113,113,0.5);background:rgba(127,29,29,0.85);color:#fee2e2;padding:3px 8px;border-radius:999px;font-weight:800;font-family:inherit;font-size:11px;cursor:pointer;">✖ بستن</button>
+  </div>
+
+  <!-- اعلان تعویض سریع هنگام نزدیک شدن به ماشین دیگر / پارک شدن -->
+  <div class="swap-toast" id="swap-toast">
+    <span id="swap-text">نزدیک ماشین دیگر هستی</span>
+    <button id="swap-btn">سوار شو (E)</button>
+  </div>
+
+  <!-- مینی‌مپ زنده -->
+  <div class="minimap-wrap">
+    <canvas id="minimap" width="180" height="180"></canvas>
+  </div>
+
+  <!-- رابط کاربری دوربین مداربسته پارکینگ (CCTV) -->
+  <div class="cctv-hud" id="cctv-hud">
+    <div class="cctv-corner tl"></div>
+    <div class="cctv-corner tr"></div>
+    <div class="cctv-corner bl"></div>
+    <div class="cctv-corner br"></div>
+    <div class="cctv-top">
+      <div class="cctv-badge"><span class="rec-dot"></span> REC &nbsp;|&nbsp; <span id="cctv-label">CAM-01 · ورودی پارکینگ</span></div>
+      <div class="cctv-meta">
+        <div id="cctv-clock">--:--:--</div>
+        <div id="cctv-count">پارک‌شده: 4 / 5</div>
+      </div>
+    </div>
+    <div class="cctv-bar">
+      <button class="cctv-cam-btn active" data-cam="0">CAM-01 ورودی</button>
+      <button class="cctv-cam-btn" data-cam="1">CAM-02 بالا</button>
+      <button class="cctv-cam-btn" data-cam="2">CAM-03 جنوبی</button>
+      <button class="cctv-cam-btn" data-cam="3">CAM-04 نشیمن</button>
+      <button class="cctv-cam-btn" data-cam="4">CAM-05 گیمینگ</button>
+      <button class="cctv-cam-btn" data-cam="5">CAM-06 پمپ بنزین</button>
+      <button class="cctv-cam-btn" data-cam="6">CAM-07 بازرگانی</button>
+      <button class="cctv-cam-btn" data-cam="7">CAM-08 بولینگ VIP</button>
+      <button class="cctv-cam-btn" data-cam="8">CAM-09 ابرکشتی</button>
+      <button class="cctv-cam-btn" data-cam="9">CAM-10 طلافروشی</button>
+      <button class="cctv-cam-btn" data-cam="10">CAM-11 بانک</button>
+      <button class="cctv-cam-btn" data-cam="11">CAM-12 گلف سلطنتی</button>
+      <button class="cctv-cam-btn" data-cam="12">CAM-13 پرو بتمن</button>
+      <button class="cctv-cam-btn" data-cam="13">CAM-14 هوندا CB1300</button>
+      <button class="cctv-cam-btn" data-cam="14">CAM-15 استخر VIP</button>
+      <button class="cctv-cam-btn" data-cam="15">CAM-16 رختکن VIP</button>
+      <button class="cctv-cam-btn" data-cam="16">CAM-17 باشگاه بوکس</button>
+      <button class="cctv-cam-btn" data-cam="17">CAM-18 پینگ‌پنگ رویال</button>
+      <button class="cctv-cam-btn exit" id="cctv-exit">✖ خروج (C)</button>
+    </div>
+  </div>
+
+  <!-- دکمه‌های سریع چرخش ۳۶۰° دوربین (همیشگی کنار مینی‌مپ — حتی روی لمس و iframe!) -->
+  <div id="cam-spin-bar" style="position:fixed;bottom:50px;left:138px;z-index:20;display:flex;gap:5px;align-items:center;background:rgba(15,23,42,0.82);border:1px solid rgba(255,255,255,0.2);backdrop-filter:blur(10px);padding:4px 7px;border-radius:999px;">
+    <button id="cam-spin-l" title="چرخش چپ" style="border:0;background:rgba(255,255,255,0.12);color:#fff;width:30px;height:30px;border-radius:50%;font-size:15px;font-weight:900;cursor:pointer;">⟲</button>
+    <button id="cam-spin-rst" title="بازنشانی دوربین" style="border:0;background:rgba(250,204,21,0.22);color:#fde047;height:30px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:800;font-family:inherit;cursor:pointer;">۳۶۰°</button>
+    <button id="cam-spin-r" title="چرخش راست" style="border:0;background:rgba(255,255,255,0.12);color:#fff;width:30px;height:30px;border-radius:50%;font-size:15px;font-weight:900;cursor:pointer;">⟳</button>
+  </div>
+
+  <!-- نوار بازدید از داخل ویلای بزرگ ۲ طبقه (نشیمن، آشپزخانه، پیانو، اتاق گیمینگ + RGB + ورود پیاده!) -->
+  <div class="house-hud" id="house-hud" style="flex-wrap:wrap;justify-content:center;max-width:96vw;border-radius:18px;bottom:102px;">
+    <button class="house-room-btn active" data-room="0">🛋 نشیمن</button>
+    <button class="house-room-btn" data-room="1">🍳 آشپزخانه</button>
+    <button class="house-room-btn" data-room="2">🎹 پیانو</button>
+    <button class="house-room-btn" data-room="3">🎮 اتاق گیمینگ</button>
+    <button class="house-room-btn" data-room="4">🏛 نمای کامل</button>
+    <button class="house-room-btn" id="house-walk-in" style="background:rgba(2,132,199,0.75);border-color:#7dd3fc;">🚶 داخل خونه</button>
+    <button class="house-room-btn" id="house-piano-btn" style="background:rgba(202,138,4,0.82);border-color:#fef08a;">🎹 زدن پیانو</button>
+    <button class="house-room-btn" id="house-game-btn" style="background:rgba(124,58,237,0.82);border-color:#c4b5fd;">🕹 بازی روی مانیتور</button>
+    <button class="house-room-btn" id="house-rot-l" title="چرخش دوربین به چپ">⟲</button>
+    <button class="house-room-btn" id="house-rot-r" title="چرخش دوربین به راست">⟳</button>
+    <div class="rgb-bar" title="تغییر رنگ نور اتاق گیمینگ (N)">
+      <span style="font-size:10.5px;font-weight:800;color:#cbd5e1;">RGB:</span>
+      <button class="rgb-dot active" data-rgb="0" style="background:#00f5ff" title="آبی سایبر"></button>
+      <button class="rgb-dot" data-rgb="1" style="background:#c026d3" title="بنفش نئون"></button>
+      <button class="rgb-dot" data-rgb="2" style="background:#ff1e56" title="قرمز گیمینگ"></button>
+      <button class="rgb-dot" data-rgb="3" style="background:#22c55e" title="سبز ماتریکس"></button>
+      <button class="rgb-dot" data-rgb="4" style="background:#facc15" title="طلایی"></button>
+      <button class="rgb-dot rainbow" data-rgb="5" title="چرخش خودکار RGB"></button>
+    </div>
+    <button class="house-room-btn exit" id="house-exit">✖ خروج (V)</button>
+  </div>
+
+  <!-- پیانوی واقعی قابل نواختن (۲ اکتاو کامل C4 تا C6 · ماوس، لمس و کیبورد + ۳ آهنگ خودکار!) -->
+  <div class="piano-overlay" id="piano-overlay">
+    <div class="piano-top">
+      <div class="piano-title">
+        <span>🎹 پیانوی استودیویی ویلا</span>
+        <span class="piano-note-badge" id="piano-note-lbl">READY</span>
+      </div>
+      <div class="piano-controls">
+        <button class="piano-ctl-btn active" data-pv="0">گرند</button>
+        <button class="piano-ctl-btn" data-pv="1">برقی گرم</button>
+        <button class="piano-ctl-btn" data-pv="2">کریستالی</button>
+        <button class="piano-ctl-btn active" id="piano-sustain-btn">ساستین</button>
+        <button class="piano-ctl-btn" id="piano-song-0">🎵 برای الیز</button>
+        <button class="piano-ctl-btn" id="piano-song-1">⭐ لالایی</button>
+        <button class="piano-ctl-btn" id="piano-song-2">🦇 تم شوالیه</button>
+        <button class="piano-ctl-btn" id="piano-stop-btn" style="background:rgba(185,28,28,0.8);border-color:#fca5a5;">■</button>
+        <button class="piano-ctl-btn" id="piano-close-btn" style="background:rgba(220,38,38,0.85);border-color:#fca5a5;">✕</button>
+      </div>
+    </div>
+    <div class="piano-keys" id="piano-keys"></div>
+  </div>
+
+  <!-- راهنمای کنترل‌ها -->
+  <div class="controls-hint">
+    <span class="key-item"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> حرکت</span>
+    <span class="key-item"><kbd>G</kbd> پیاده</span>
+    <span class="key-item"><kbd>M</kbd> کابین</span>
+    <span class="key-item"><kbd>L</kbd> چراغ</span>
+    <span class="key-item"><kbd>Q</kbd><kbd>Z</kbd><kbd>X</kbd> راهنما/فلاشر</span>
+    <span class="key-item"><kbd>O</kbd> کرکره رمزی</span>
+    <span class="key-item"><kbd>J</kbd> در ویلا</span>
+    <span class="key-item"><kbd>N</kbd> نور RGB</span>
+    <span class="key-item"><kbd>I</kbd> بولینگ</span>
+    <span class="key-item"><kbd>K</kbd> ابرکشتی</span>
+    <span class="key-item"><kbd>U</kbd> هوا</span>
+    <span class="key-item"><kbd>T</kbd> تیونینگ</span>
+    <span class="key-item"><kbd>B</kbd> کافه</span>
+    <span class="key-item"><kbd>C</kbd> دوربین</span>
+  </div>
+
+  <!-- فلش رعدوبرق هنگام باران -->
+  <div class="lightning-flash" id="lightning-flash"></div>
+  <!-- فلش قرمز آژیر سرقت کرکره پارکینگ -->
+  <div class="alarm-flash" id="alarm-flash"></div>
+
+  <!-- نمای داخل کابین (اول‌شخص) با فرمان زنده و کیلومترشمار -->
+  <div class="cockpit-hud" id="cockpit-hud">
+    <div class="cockpit-dash">
+      <div class="cockpit-wheel-wrap">
+        <svg class="cockpit-wheel" id="cockpit-wheel" viewBox="0 0 180 180" fill="none">
+          <circle cx="90" cy="90" r="76" stroke="#1f2937" stroke-width="18"/>
+          <circle cx="90" cy="90" r="76" stroke="#475569" stroke-width="3"/>
+          <path d="M90 14 L90 28" stroke="#ef4444" stroke-width="7" stroke-linecap="round"/>
+          <path d="M22 90 L66 90 M114 90 L158 90 M90 114 L90 162" stroke="#334155" stroke-width="16" stroke-linecap="round"/>
+          <circle cx="90" cy="90" r="26" fill="#0f172a" stroke="#64748b" stroke-width="3"/>
+          <circle cx="90" cy="90" r="10" fill="#e5c16c"/>
+        </svg>
+      </div>
+      <div class="cockpit-cluster">
+        <div class="cc-speed"><span id="cc-speed-num">0</span><small>km/h</small></div>
+        <div class="cc-lights">
+          <span class="cc-ind" id="cc-sig-l" style="color:#4ade80">◀</span>
+          <span class="cc-ind" id="cc-high" style="color:#fde047">💡</span>
+          <span class="cc-ind" id="cc-lock" style="display:none"></span>
+          <span class="cc-ind" id="cc-sig-r" style="color:#4ade80">▶</span>
+        </div>
+        <div class="cc-fuel" id="cc-fuel-val">⛽ 100%</div>
+      </div>
+      <button class="cc-exit" id="cockpit-exit">✖ خروج (M)</button>
+    </div>
+  </div>
+
+  <!-- مودال تعمیرگاه و تیونینگ‌شاپ -->
+  <div class="svc-overlay" id="tune-overlay">
+    <div class="svc-box">
+      <div class="svc-head">
+        <h3>🔧 تعمیرگاه و تیونینگ‌شاپ</h3>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="svc-bal" id="tune-bal">۵۰۰,۰۰۰ ت</span>
+          <button class="pos-close" id="tune-close">×</button>
+        </div>
+      </div>
+      <div class="svc-sec">
+        <label>🎨 رنگ بدنه (<span id="tune-car-name">جیپ</span>) — رایگان</label>
+        <div class="swatch-row" id="tune-colors"></div>
+      </div>
+      <div class="svc-sec">
+        <label>💡 نئون زیر ماشین (۴۰,۰۰۰ تومان)</label>
+        <div class="swatch-row" id="tune-neons"></div>
+      </div>
+      <div class="svc-sec">
+        <label>📐 ارتفاع سیستم تعلیق (۳۰,۰۰۰ تومان)</label>
+        <div class="svc-opt-row" id="tune-susp">
+          <button class="svc-btn" data-lift="-0.12">کف‌خواب</button>
+          <button class="svc-btn" data-lift="0">استاندارد</button>
+          <button class="svc-btn" data-lift="0.22">آفرود بلند</button>
+        </div>
+      </div>
+      <div class="svc-sec">
+        <label>🚀 تقویت موتور و توربو (+۲۲٪ سرعت)</label>
+        <button class="svc-btn buy" id="tune-turbo-btn" style="width:100%">خرید ارتقای توربو (۶۰,۰۰۰ تومان)</button>
+      </div>
+      <div class="svc-msg" id="tune-msg"></div>
+    </div>
+  </div>
+
+  <!-- مودال داخل مغازه بزرگ پیچ و مهره: بازرگانی محسن جعفری -->
+  <div class="svc-overlay" id="cafe-overlay">
+    <div class="svc-box" style="max-height:88vh;overflow-y:auto;">
+      <div class="svc-head">
+        <h3>🔩 بازرگانی محسن جعفری · پیچ و مهره</h3>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="svc-bal" id="cafe-bal">۵۰۰,۰۰۰ ت</span>
+          <button class="pos-close" id="cafe-close">×</button>
+        </div>
+      </div>
+      <div style="font-size:11.5px;color:#fde68a;margin-bottom:9px;">قفسه‌های پیچ و مهره و میز مدیریت آماده سفارش عمده و خرده است 👇</div>
+      <div class="shop-card">
+        <div><strong>🔩 بسته پیچ و مهره استیل ضدزنگ</strong><small>سایز M6 تا M12 · مناسب سازه و صنعت</small></div>
+        <button class="shop-buy" id="buy-coffee">۱۵,۰۰۰ ت</button>
+      </div>
+      <div class="shop-card">
+        <div><strong>⚙️ کیت مهره قفلی خودرو و آفرود</strong><small>مقاوم در برابر لرزش و فشار بالا</small></div>
+        <button class="shop-buy" id="buy-latte">۲۲,۰۰۰ ت</button>
+      </div>
+      <div class="shop-card">
+        <div><strong>🔧 جعبه بکس و آچار حرفه‌ای</strong><small>ست کامل کروم‌وانادیوم کارگاهی</small></div>
+        <button class="shop-buy" id="buy-cake">۲۸,۰۰۰ ت</button>
+      </div>
+      <div class="shop-card">
+        <div><strong>🛢 گالن بنزین یدک (+۵۰٪ باک)</strong><small>هرجا بنزین تمام شد کلید F را بزن! (موجودی: <span id="shop-cans">0</span>)</small></div>
+        <button class="shop-buy" id="buy-can">۴۰,۰۰۰ ت</button>
+      </div>
+      <div class="shop-card">
+        <div><strong>🔥 کپسول نیترو اضافه</strong><small>شتاب و شعله توربو قوی‌تر هنگام Shift (موجودی: <span id="shop-nitros">0</span>)</small></div>
+        <button class="shop-buy" id="buy-nitro">۳۵,۰۰۰ ت</button>
+      </div>
+      <div class="cafe-tray" id="cafe-tray"></div>
+      <div style="display:flex;gap:7px;margin-top:8px;">
+        <button class="svc-btn" id="cafe-modal-shutter" style="flex:1;background:linear-gradient(135deg,#334155,#1e293b);border-color:#facc15;">🔒 بستن کرکره بازرگانی</button>
+      </div>
+      <div class="svc-msg" id="cafe-msg"></div>
+    </div>
+  </div>
+
+  <!-- صفحه‌کلید امنیتی کرکره برقی بازرگانی محسن جعفری -->
+  <div class="svc-overlay" id="cafe-shutter-overlay">
+    <div class="svc-card pin-card" id="cafe-shutter-card" style="border-color:rgba(250,204,21,0.72);">
+      <div class="svc-head">
+        <h3>🔩 کرکره بازرگانی محسن جعفری</h3>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span class="svc-bal">🔒 ۴ رقمی</span>
+          <button class="pos-close" id="cafe-shutter-close">✕</button>
+        </div>
+      </div>
+      <div style="font-size:11.5px;color:#cbd5e1;margin-bottom:4px;">برای باز کردن کرکره برقی مغازه رمز ۴ رقمی را وارد کنید (رمز اشتباه = آژیر!)</div>
+      <div class="pin-display" id="cafe-pin-disp">_ _ _ _</div>
+      <div class="pin-grid" id="cafe-pin-grid">
+        <button class="pin-key" data-cdigit="1">1</button>
+        <button class="pin-key" data-cdigit="2">2</button>
+        <button class="pin-key" data-cdigit="3">3</button>
+        <button class="pin-key" data-cdigit="4">4</button>
+        <button class="pin-key" data-cdigit="5">5</button>
+        <button class="pin-key" data-cdigit="6">6</button>
+        <button class="pin-key" data-cdigit="7">7</button>
+        <button class="pin-key" data-cdigit="8">8</button>
+        <button class="pin-key" data-cdigit="9">9</button>
+        <button class="pin-key" id="cafe-pin-del" style="background:#334155;">⌫</button>
+        <button class="pin-key" data-cdigit="0">0</button>
+        <button class="pin-key" id="cafe-pin-ok" style="background:#15803d;">✓</button>
+      </div>
+      <button class="svc-btn alarm-stop-btn" id="cafe-alarm-stop" style="width:100%;margin-top:8px;">🔕 قطع آژیر</button>
+      <div class="svc-msg" id="cafe-pin-msg"></div>
+    </div>
+  </div>
+
+  <!-- مودال اختصاصی سالن بولینگ VIP (۳ لاین + پیچ/کرو + فیزیک پین‌به‌پین + اسکوربورد!) -->
+  <div class="svc-overlay" id="bowl-overlay">
+    <div class="svc-box" style="width:min(500px,95vw);max-height:92vh;overflow-y:auto;">
+      <div class="svc-head">
+        <h3>🎳 سالن اختصاصی بولینگ VIP</h3>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span class="svc-bal" id="bowl-bal">۵۰۰,۰۰۰ ت</span>
+          <button class="pos-close" id="bowl-close">✕</button>
+        </div>
+      </div>
+      <div class="bowl-frames" id="bowl-frames"></div>
+      <div class="arc-hud">
+        <span id="bowl-score-lbl">مجموع امتیاز: 0</span>
+        <span id="bowl-shot-lbl">فریم 1/5 · پرتاب 1</span>
+        <span id="bowl-strike-lbl">استرایک: 0</span>
+      </div>
+      <div class="arc-stage">
+        <canvas id="bowl-canvas" width="460" height="270"></canvas>
+      </div>
+      <div class="spin-pills">
+        <button class="spin-pill" data-spin="-1">↺ کرو چپ</button>
+        <button class="spin-pill active" data-spin="0">⬆ مستقیم</button>
+        <button class="spin-pill" data-spin="1">↻ کرو راست</button>
+      </div>
+      <div class="arc-touch">
+        <button class="arc-tbtn" id="bowl-left">◀ چپ</button>
+        <button class="arc-tbtn" id="bowl-shoot" style="background:linear-gradient(135deg,#0284c7,#0ea5e9);border-color:#7dd3fc;">🎳 پرتاب توپ (Space)</button>
+        <button class="arc-tbtn" id="bowl-right">راست ▶</button>
+      </div>
+      <div style="display:flex;gap:7px;margin-top:6px;">
+        <button class="svc-btn" id="bowl-reset-btn" style="flex:1;">↺ بازی جدید (۵ فریم)</button>
+        <button class="svc-btn" id="bowl-modal-shutter" style="flex:1;background:linear-gradient(135deg,#334155,#1e293b);border-color:#facc15;">🔒/🔓 کرکره سالن</button>
+      </div>
+      <div class="svc-msg" id="bowl-msg"></div>
+    </div>
+  </div>
+
+  <!-- مودال ابرکشتی لاکچری: اتاق خواب مستر + خزانه ساعت‌های الماسی، طلا و دلار! -->
+  <div class="svc-overlay" id="yacht-overlay">
+    <div class="svc-box" style="width:min(520px,95vw);max-height:92vh;overflow-y:auto;border-color:rgba(250,204,21,0.55);">
+      <div class="svc-head">
+        <h3>🛥️ ابرکشتی ۲ طبقه لاکچری روی دریا</h3>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span class="svc-bal" id="yacht-bal">۵۰۰,۰۰۰ ت</span>
+          <button class="pos-close" id="yacht-close">✕</button>
+        </div>
+      </div>
+      <div class="arc-tabs">
+        <button class="arc-tab active" data-yacht="bed">🛏️ طبقه ۲: اتاق و لاکچری</button>
+        <button class="arc-tab" data-yacht="vault">💎 طبقه ۱: دلار، طلا و الماس</button>
+      </div>
+      <div class="spin-pills" style="margin-top:4px;">
+        <button class="spin-pill active" data-yview="all">🛥️ کل کشتی ۲ طبقه</button>
+        <button class="spin-pill" data-yview="1">💵 نمای طبقه ۱ (خزانه)</button>
+        <button class="spin-pill" data-yview="2">🛏️ نمای طبقه ۲ (اتاق)</button>
+      </div>
+      <div style="display:flex;gap:7px;margin:6px 0;">
+        <button class="svc-btn" id="yacht-drive-btn" style="flex:2;background:linear-gradient(135deg,#0284c7,#0369a1);border-color:#7dd3fc;">⚓ سوار شدن و حرکت دادن کشتی روی دریا</button>
+        <button class="svc-btn" id="yacht-dock-btn" style="flex:1;background:linear-gradient(135deg,#475569,#334155);border-color:#fde047;">🔗 پهلوگیری اسکله</button>
+      </div>
+      <div class="arc-hud">
+        <span id="yacht-hud-a">⚡ انرژی: ۱۰۰٪</span>
+        <span id="yacht-hud-b">🌊 وضعیت: لنگر کنار اسکله</span>
+        <span id="yacht-hud-c">🕒 شب/روز آماده</span>
+      </div>
+      <div class="arc-stage">
+        <canvas id="yacht-canvas" width="460" height="250"></canvas>
+      </div>
+      <div id="yacht-bed-panel" style="margin-top:8px;">
+        <div style="display:flex;gap:7px;">
+          <button class="svc-btn" id="yacht-sleep-day" style="flex:2;background:linear-gradient(135deg,#d97706,#b45309);border-color:#fde047;">☀️ خوابیدن و بیدار شدن صبح طلایی</button>
+          <button class="svc-btn" id="yacht-sleep-night" style="flex:1;background:linear-gradient(135deg,#1e3a8a,#312e81);border-color:#93c5fd;">🌙 استراحت شب</button>
+        </div>
+      </div>
+      <div id="yacht-vault-panel" style="display:none;">
+        <div class="yacht-wealth">
+          <span>💵 دلار نقد خزانه: <b style="color:#86efac;">$42,500,000</b></span>
+          <span>🥇 شمش طلا ۲۴ عیار: <b style="color:#fde047;">184 عدد</b></span>
+        </div>
+        <div class="watch-grid" id="watch-grid">
+          <button class="watch-card active" data-watch="0"><b>💎 رولکس آیس توربیلون</b><span>۴۸ قیراط الماس · طلای سفید</span></button>
+          <button class="watch-card" data-watch="1"><b>👑 پتک فیلیپ امرالد گلد</b><span>طلای ۲۴ عیار · زمرد سلطنتی</span></button>
+          <button class="watch-card" data-watch="2"><b>✨ اودمار پیگه رزگلد VIP</b><span>الماس باگت · کرونوگراف</span></button>
+          <button class="watch-card" data-watch="3"><b>🔥 جیکوب میلیاردر دیاموند</b><span>۲۶۰ قیراط الماس خالص!</span></button>
+        </div>
+        <div style="display:flex;gap:7px;margin-top:8px;">
+          <button class="svc-btn" id="yacht-collect-btn" style="background:linear-gradient(135deg,#15803d,#166534);border-color:#86efac;">💵 برداشت سود خزانه (+۱۰۰,۰۰۰ ت)</button>
+        </div>
+      </div>
+      <div class="svc-msg" id="yacht-msg"></div>
+    </div>
+  </div>
+
+  <!-- مودال طلافروشی سلطنتی: امنیت ۲ مرحله‌ای رمزی + آژیر واقعی + ویترین طلا + در کوچک خزانه + گاوصندوق بازشونده! -->
+  <div class="svc-overlay" id="gold-overlay">
+    <div class="svc-box" style="width:min(520px,95vw);max-height:92vh;overflow-y:auto;border-color:rgba(250,204,21,0.72);">
+      <div class="svc-head">
+        <h3>💍 گالری طلافروشی سلطنتی</h3>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span class="svc-bal" id="gold-bal">۵۰۰,۰۰۰ ت</span>
+          <button class="pos-close" id="gold-close">✕</button>
+        </div>
+      </div>
+      <div class="arc-tabs">
+        <button class="arc-tab active" data-gold="sec">🔐 درب و امنیت</button>
+        <button class="arc-tab" data-gold="shop">✨ ویترین طلا و خرید</button>
+        <button class="arc-tab" data-gold="safe">🏦 گاوصندوق خزانه</button>
+      </div>
+      <div class="arc-hud">
+        <span id="gold-hud-outer">🚪 در اصلی: قفل</span>
+        <span id="gold-hud-inner">🔒 در کوچک: قفل</span>
+        <span id="gold-hud-safe">🏦 گاوصندوق: بسته</span>
+      </div>
+
+      <!-- تب ۱: سیستم امنیتی ۳ مرحله‌ای (ورودی طلافروشی + در کوچک خزانه + قفل اصلی گاوصندوق + آژیر واقعی!) -->
+      <div id="gold-sec-panel" style="margin-top:8px;">
+        <div id="gold-stage-label" style="text-align:center;color:#fde047;font-size:12.5px;font-weight:900;margin-bottom:6px;">
+          مرحله ۱ از ۳: رمز ورودی طلافروشی · 🔒 ۴ رقمی
+        </div>
+        <div class="pin-display" id="gold-pin-disp" style="letter-spacing:10px;">• • • •</div>
+        <div class="pin-grid" id="gold-pin-grid" style="margin-top:8px;">
+          <button class="pin-key" data-gdigit="1">1</button>
+          <button class="pin-key" data-gdigit="2">2</button>
+          <button class="pin-key" data-gdigit="3">3</button>
+          <button class="pin-key" data-gdigit="4">4</button>
+          <button class="pin-key" data-gdigit="5">5</button>
+          <button class="pin-key" data-gdigit="6">6</button>
+          <button class="pin-key" data-gdigit="7">7</button>
+          <button class="pin-key" data-gdigit="8">8</button>
+          <button class="pin-key" data-gdigit="9">9</button>
+          <button class="pin-key" id="gold-pin-del" style="background:#334155;">⌫</button>
+          <button class="pin-key" data-gdigit="0">0</button>
+          <button class="pin-key" id="gold-pin-ok" style="background:#15803d;">✓</button>
+        </div>
+        <div style="display:flex;gap:7px;margin-top:8px;">
+          <button class="svc-btn" id="gold-lock-all" style="flex:1;background:linear-gradient(135deg,#334155,#1e293b);border-color:#94a3b8;">🔒 قفل مجدد مغازه</button>
+          <button class="svc-btn alarm-stop-btn" id="gold-alarm-stop" style="flex:1;">🔕 قطع آژیر</button>
+        </div>
+      </div>
+
+      <!-- تب ۲: ویترین طلا و خرید واقعی -->
+      <div id="gold-shop-panel" style="display:none;margin-top:8px;">
+        <div class="watch-grid">
+          <button class="watch-card" id="gold-buy-necklace"><b>✨ گردنبند طلای ۲۴ عیار</b><span>سنگین و سلطنتی · ۴۵,۰۰۰ ت</span></button>
+          <button class="watch-card" id="gold-buy-bangle"><b>💛 ست النگوی طلا</b><span>۶ عدد براق · ۶۵,۰۰۰ ت</span></button>
+          <button class="watch-card" id="gold-buy-ring"><b>💍 انگشتر برلیان VIP</b><span>طلای سفید + الماس · ۸۰,۰۰۰ ت</span></button>
+          <button class="watch-card" id="gold-buy-coin"><b>🪙 سکه بهار آزادی تمام</b><span>۲۲ عیار بانکی · ۵۵,۰۰۰ ت</span></button>
+        </div>
+        <div class="cafe-tray" id="gold-tray" style="margin-top:8px;"></div>
+      </div>
+
+      <!-- تب ۳: گاوصندوق سنگین فولادی و طلایی قابل باز و بسته شدن داخل اتاق پشتی! -->
+      <div id="gold-safe-panel" style="display:none;margin-top:8px;">
+        <div class="arc-stage">
+          <canvas id="gold-safe-canvas" width="460" height="230"></canvas>
+        </div>
+        <div style="display:flex;gap:7px;margin-top:8px;">
+          <button class="svc-btn" id="gold-safe-toggle" style="flex:2;background:linear-gradient(135deg,#d97706,#b45309);border-color:#fde047;">🔓 باز کردن درب گاوصندوق</button>
+          <button class="svc-btn" id="gold-safe-collect" style="flex:1;background:linear-gradient(135deg,#15803d,#166534);border-color:#86efac;">🪙 سود (+۷۵,۰۰۰ ت)</button>
+        </div>
+      </div>
+
+      <div class="svc-msg" id="gold-msg"></div>
+    </div>
+  </div>
+
+  <!-- جعبه محرمانه تمام رمزهای جزیره — فقط و فقط با تشخیص چهره باز می‌شود! -->
+  <div class="svc-overlay" id="vault-overlay">
+    <div class="svc-card pin-card" style="width:min(430px,94vw);max-height:92vh;overflow-y:auto;border-color:rgba(250,204,21,0.75);">
+      <div class="svc-head">
+        <h3>🔐 جعبه محرمانه رمزها</h3>
+        <button class="pos-close" id="vault-close">✕</button>
+      </div>
+
+      <!-- قفل بیومتریک چهره: تنها راه باز شدن جعبه! -->
+      <div id="vault-face-panel">
+        <div style="font-size:11.5px;color:#cbd5e1;margin-bottom:4px;">این جعبه حاوی تمام رمزهای امنیتی جزیره است و <b>فقط با تشخیص چهره</b> باز می‌شود:</div>
+        <div class="face-box" id="vault-face-box" style="border-color:rgba(250,204,21,0.55);">
+          <video id="vault-face-video" autoplay playsinline webkit-playsinline muted style="display:none;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);"></video>
+          <svg id="vault-face-svg" viewBox="0 0 120 120" width="136" height="136" aria-hidden="true">
+            <ellipse cx="60" cy="58" rx="31" ry="40" fill="none" stroke="#facc15" stroke-width="2" stroke-dasharray="6 4"/>
+            <path d="M40 50 Q48 44 55 50 M65 50 Q72 44 80 50" fill="none" stroke="#fde047" stroke-width="2"/>
+            <circle cx="47" cy="54" r="3" fill="#fde047"/>
+            <circle cx="73" cy="54" r="3" fill="#fde047"/>
+            <path d="M60 54 L60 69 L56 71" fill="none" stroke="#fde047" stroke-width="1.8"/>
+            <path d="M47 79 Q60 88 73 79" fill="none" stroke="#facc15" stroke-width="2.2"/>
+            <circle cx="60" cy="18" r="2" fill="#4ade80"/><circle cx="29" cy="58" r="2" fill="#4ade80"/>
+            <circle cx="91" cy="58" r="2" fill="#4ade80"/><circle cx="60" cy="98" r="2" fill="#4ade80"/>
+          </svg>
+          <div class="face-laser"></div>
+        </div>
+        <div class="face-pct" id="vault-face-pct">LOCKED · FACE ID ONLY</div>
+        <div style="display:flex;gap:7px;">
+          <button class="svc-btn" id="vault-scan-btn" style="flex:2;background:linear-gradient(135deg,#d97706,#b45309);border-color:#fde047;">🧬 اسکن چهره با دوربین</button>
+          <button class="svc-btn" id="vault-cam-btn" style="flex:1;" title="روشن کردن مجدد دوربین">📷 دوربین</button>
+        </div>
+        <a id="vault-open-tab" target="_blank" rel="noopener" style="display:none;width:100%;margin-top:8px;padding:11px 8px;border-radius:12px;background:linear-gradient(135deg,#2563eb,#1d4ed8);border:1px solid #60a5fa;color:#fff;font-weight:800;font-size:13px;text-align:center;text-decoration:none;cursor:pointer;">🚀 باز کردن در تب جدید مرورگر — فعال‌کردن دوربین زنده</a>
+        <button class="svc-btn alarm-stop-btn" id="vault-alarm-stop" style="width:100%;margin-top:8px;">🔕 قطع آژیر دزد</button>
+      </div>
+
+      <!-- محتوای جعبه رمزها (کاملاً خالی تا قبل از تایید چهره!) -->
+      <div id="vault-unlocked-panel" style="display:none;">
+        <div style="font-size:11.5px;color:#86efac;font-weight:800;text-align:center;padding:6px 8px;border-radius:10px;background:rgba(20,83,45,0.45);border:1px solid rgba(74,222,128,0.45);">
+          ✅ هویت چهره تایید شد · تمام رمزهای ثبت‌شده جزیره
+        </div>
+        <div class="vault-list" id="vault-list"></div>
+        <button class="svc-btn" id="vault-lock-btn" style="width:100%;margin-top:10px;background:linear-gradient(135deg,#334155,#1e293b);border-color:#94a3b8;">🔒 قفل کردن دوباره جعبه</button>
+      </div>
+
+      <div class="svc-msg" id="vault-msg"></div>
+    </div>
+  </div>
+
+  <!-- مودال بانک مرکزی سلطنتی: ۲ دستگاه عابر بانک فعال + خزانه دایره‌ای رمزی + انتقال و سود! -->
+  <div class="svc-overlay" id="bank-overlay">
+    <div class="svc-box" style="width:min(520px,95vw);max-height:92vh;overflow-y:auto;border-color:rgba(74,222,128,0.65);">
+      <div class="svc-head">
+        <h3>🏦 بانک مرکزی سلطنتی</h3>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span class="svc-bal" id="bank-bal-pill">بانک: ۱,۲۵۰,۰۰۰ ت</span>
+          <button class="pos-close" id="bank-close">✕</button>
+        </div>
+      </div>
+      <div class="arc-tabs">
+        <button class="arc-tab active" data-bank="atm">🏧 ۲ دستگاه عابر بانک</button>
+        <button class="arc-tab" data-bank="vault">🔐 خزانه دایره‌ای</button>
+        <button class="arc-tab" data-bank="transfer">💳 سود و انتقال</button>
+      </div>
+      <div class="arc-hud">
+        <span id="bank-hud-wallet">کیف پول: ۵۰۰,۰۰۰ ت</span>
+        <span id="bank-hud-acct">حساب بانکی: ۱,۲۵۰,۰۰۰ ت</span>
+        <span id="bank-hud-vault">خزانه: قفل</span>
+      </div>
+
+      <!-- تب ۱: ۲ دستگاه عابر بانک جلوی بانک -->
+      <div id="bank-atm-panel" style="margin-top:8px;">
+        <div style="display:flex;gap:7px;margin-bottom:8px;">
+          <button class="svc-btn active" id="atm-pick-1" style="flex:1;">🏧 دستگاه عابربانک ۱ (چپ)</button>
+          <button class="svc-btn" id="atm-pick-2" style="flex:1;">🏧 دستگاه عابربانک ۲ (راست)</button>
+        </div>
+        <div id="atm-screen-box" style="background:linear-gradient(135deg,#052e16,#0f172a);border:2px solid #22c55e;border-radius:14px;padding:12px;text-align:center;margin-bottom:9px;">
+          <div id="atm-screen-title" style="color:#86efac;font-size:12px;font-weight:900;">🏧 عابر بانک شماره ۱ · آماده سرویس</div>
+          <div id="atm-screen-bal" style="color:#fde047;font-size:20px;font-weight:900;margin:6px 0;">۱,۲۵۰,۰۰۰ تومان</div>
+          <div style="color:#cbd5e1;font-size:11px;">برداشت نقدی به کیف پول یا واریز از کیف پول به حساب بانکی</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+          <button class="svc-btn" id="atm-w-50" style="background:linear-gradient(135deg,#15803d,#166534);border-color:#86efac;">⬇️ برداشت ۵۰,۰۰۰ ت</button>
+          <button class="svc-btn" id="atm-d-50" style="background:linear-gradient(135deg,#0284c7,#0369a1);border-color:#7dd3fc;">⬆️ واریز ۵۰,۰۰۰ ت</button>
+          <button class="svc-btn" id="atm-w-100" style="background:linear-gradient(135deg,#15803d,#166534);border-color:#86efac;">⬇️ برداشت ۱۰۰,۰۰۰ ت</button>
+          <button class="svc-btn" id="atm-d-100" style="background:linear-gradient(135deg,#0284c7,#0369a1);border-color:#7dd3fc;">⬆️ واریز ۱۰۰,۰۰۰ ت</button>
+          <button class="svc-btn" id="atm-w-250" style="background:linear-gradient(135deg,#15803d,#166534);border-color:#86efac;">⬇️ برداشت ۲۵۰,۰۰۰ ت</button>
+          <button class="svc-btn" id="atm-d-250" style="background:linear-gradient(135deg,#0284c7,#0369a1);border-color:#7dd3fc;">⬆️ واریز ۲۵۰,۰۰۰ ت</button>
+        </div>
+        <div class="cafe-tray" id="atm-receipt" style="margin-top:8px;"></div>
+      </div>
+
+      <!-- تب ۲: درب گرد غول‌پیکر خزانه بانک با رمز ۴ رقمی و آژیر + لیزر امنیتی -->
+      <div id="bank-vault-panel" style="display:none;margin-top:8px;">
+        <div class="arc-stage">
+          <canvas id="bank-vault-canvas" width="460" height="210"></canvas>
+        </div>
+        <div id="bank-stage-label" style="text-align:center;color:#fde047;font-size:12px;font-weight:900;margin:6px 0;">
+          قفل درب دایره‌ای خزانه بانک · 🔒 ۴ رقمی
+        </div>
+        <div class="pin-display" id="bank-pin-disp" style="letter-spacing:10px;">• • • •</div>
+        <div class="pin-grid" id="bank-pin-grid" style="margin-top:7px;">
+          <button class="pin-key" data-bdigit="1">1</button>
+          <button class="pin-key" data-bdigit="2">2</button>
+          <button class="pin-key" data-bdigit="3">3</button>
+          <button class="pin-key" data-bdigit="4">4</button>
+          <button class="pin-key" data-bdigit="5">5</button>
+          <button class="pin-key" data-bdigit="6">6</button>
+          <button class="pin-key" data-bdigit="7">7</button>
+          <button class="pin-key" data-bdigit="8">8</button>
+          <button class="pin-key" data-bdigit="9">9</button>
+          <button class="pin-key" id="bank-pin-del" style="background:#334155;">⌫</button>
+          <button class="pin-key" data-bdigit="0">0</button>
+          <button class="pin-key" id="bank-pin-ok" style="background:#15803d;">✓</button>
+        </div>
+        <div style="display:flex;gap:7px;margin-top:8px;">
+          <button class="svc-btn" id="bank-laser-btn" style="flex:1;">🔴 لیزر امنیتی: روشن</button>
+          <button class="svc-btn" id="bank-lock-btn" style="flex:1;background:linear-gradient(135deg,#334155,#1e293b);border-color:#94a3b8;">🔒 قفل خزانه</button>
+          <button class="svc-btn alarm-stop-btn" id="bank-alarm-stop" style="flex:1;">🔕 قطع آژیر</button>
+        </div>
+      </div>
+
+      <!-- تب ۳: سود خزانه بانک و کارت به کارت -->
+      <div id="bank-transfer-panel" style="display:none;margin-top:8px;">
+        <div class="shop-card">
+          <div><strong>🪙 دریافت سود دوره‌ای بانک مرکزی</strong><small>هر ۲۰ ثانیه یک‌بار (نیازمند باز بودن خزانه دایره‌ای)</small></div>
+          <button class="shop-buy" id="bank-interest-btn">+۱۰۰,۰۰۰ ت</button>
+        </div>
+        <div class="shop-card">
+          <div><strong>💰 انتقال کامل کیف پول به بانک</strong><small>امن‌سازی تمام پول نقد داخل حساب بانکی</small></div>
+          <button class="shop-buy" id="bank-dep-all">واریز کل</button>
+        </div>
+        <div class="shop-card">
+          <div><strong>🎁 پاداش ویژه VIP بانک</strong><small>افزایش اعتبار حساب بانکی برای خرید طلا و لباس بتمن</small></div>
+          <button class="shop-buy" id="bank-vip-bonus">+۵۰۰,۰۰۰ ت</button>
+        </div>
+      </div>
+      <div class="svc-msg" id="bank-msg"></div>
+    </div>
+  </div>
+
+  <!-- مودال باشگاه گلف سلطنتی (پرتاب واقعی توپ + ۳ چوب + ۳ حفره + گلف‌کارت طلایی!) -->
+  <div class="svc-overlay" id="golf-overlay" style="align-items:flex-end;padding-bottom:18px;background:rgba(4,12,8,0.34);">
+    <div class="svc-card pin-card" style="width:min(500px,96vw);border-color:rgba(250,204,21,0.78);background:rgba(6,24,16,0.93);">
+      <div class="svc-head">
+        <h3>⛳ باشگاه گلف سلطنتی VIP</h3>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span class="svc-bal" id="golf-bal">۵۰۰,۰۰۰ ت</span>
+          <button class="pos-close" id="golf-close">✕</button>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:#d1fae5;margin-bottom:7px;flex-wrap:wrap;gap:6px;">
+        <span id="golf-hole-lbl">🏆 حفره ۱/۳ · پار ۳</span>
+        <span id="golf-stroke-lbl">ضربات: 0</span>
+        <span id="golf-dist-lbl" style="color:#fde047;font-weight:800;">فاصله تا پرچم: 16.4m</span>
+        <span id="golf-wind-lbl" style="color:#7dd3fc;">باد: 0.4 m/s →</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:7px;">
+        <button class="svc-btn" id="golf-club-0" style="padding:7px 4px;font-size:11.5px;">🏌️ درایور (بلند)</button>
+        <button class="svc-btn active" id="golf-club-1" style="padding:7px 4px;font-size:11.5px;background:linear-gradient(135deg,#047857,#065f46);border-color:#fde047;">🎯 آیرون (دقیق)</button>
+        <button class="svc-btn" id="golf-club-2" style="padding:7px 4px;font-size:11.5px;">⛳ پاتر (روی گرین)</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px;align-items:center;">
+        <label style="font-size:11.5px;color:#e2e8f0;display:flex;flex-direction:column;gap:3px;">
+          <span>زاویه نشانه: <b id="golf-ang-val" style="color:#fde047;">0°</b></span>
+          <input type="range" id="golf-ang" min="-38" max="38" value="0" step="1" style="accent-color:#facc15;cursor:pointer;" />
+        </label>
+        <label style="font-size:11.5px;color:#e2e8f0;display:flex;flex-direction:column;gap:3px;">
+          <span>قدرت ضربه: <b id="golf-pwr-val" style="color:#6ee7b7;">65%</b></span>
+          <input type="range" id="golf-pwr" min="15" max="100" value="65" step="1" style="accent-color:#22c55e;cursor:pointer;" />
+        </label>
+      </div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;">
+        <button class="svc-btn" id="golf-shoot-btn" style="flex:2;background:linear-gradient(135deg,#eab308,#b45309);border-color:#fef08a;color:#052e16;font-weight:900;">⚡ زدن ضربه (Space)</button>
+        <button class="svc-btn" id="golf-cart-btn" style="flex:1.4;background:linear-gradient(135deg,#0f172a,#1e293b);border-color:#facc15;">🛞 سوار گلف‌کارت طلایی</button>
+        <button class="svc-btn" id="golf-reset-btn" style="flex:0.8;">↺ توپ</button>
+        <button class="svc-btn" id="golf-next-btn" style="flex:0.9;">🏁 حفره بعدی</button>
+      </div>
+      <div class="svc-msg" id="golf-msg"></div>
+    </div>
+  </div>
+
+  <!-- نوار رانندگی گلف‌کارت طلایی روی چمن باشگاه گلف -->
+  <div class="house-hud" id="golf-cart-hud" style="border-color:rgba(250,204,21,0.85);background:rgba(6,24,16,0.92);">
+    <span style="color:#fde047;font-weight:900;font-size:12px;">🛞 گلف‌کارت طلایی VIP</span>
+    <span id="gc-spd" style="color:#86efac;font-weight:800;font-size:11.5px;min-width:68px;text-align:center;">0 km/h</span>
+    <button class="cctv-cam-btn" id="gc-play-btn" style="background:#047857;border-color:#fde047;">⛳ رفتن به بازی گلف</button>
+    <button class="cctv-cam-btn" id="gc-horn-btn">📣 بوق کارت</button>
+    <button class="cctv-cam-btn exit" id="gc-exit-btn">✖ پیاده شدن</button>
+  </div>
+
+  <!-- پنل اتاق پرو و تعویض واقعی لباس‌های سه‌بعدی (کنار صفحه بدون تار کردن کاراکتر!) -->
+  <div class="svc-overlay" id="wardrobe-overlay" style="justify-content:flex-start;align-items:center;padding:18px;background:rgba(2,6,14,0.08);backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:none;">
+    <div class="svc-card pin-card" style="width:min(388px,92vw);max-height:86vh;overflow-y:auto;border-color:rgba(56,189,248,0.75);background:rgba(5,10,22,0.92);box-shadow:0 20px 55px rgba(0,0,0,0.65);pointer-events:auto;">
+      <div class="svc-head">
+        <h3>🦇 اتاق پرو VIP (۱۰ لباس)</h3>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span class="svc-bal" id="wd-bal">۵۰۰,۰۰۰ ت</span>
+          <button class="pos-close" id="wd-close">✕</button>
+        </div>
+      </div>
+      <div id="wd-active-box" style="border:1px solid rgba(250,204,21,0.45);border-radius:12px;padding:8px 10px;margin-bottom:8px;background:rgba(15,23,42,0.8);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <b id="wd-suit-name" style="font-size:13px;color:#fef08a;">کلاسیک آرکهام</b>
+          <span id="wd-suit-status" style="font-size:10.5px;padding:2px 8px;border-radius:999px;background:rgba(34,197,94,0.2);color:#86efac;border:1px solid rgba(34,197,94,0.45);">پوشیده‌شده</span>
+        </div>
+        <div id="wd-suit-desc" style="font-size:11px;color:#cbd5e1;margin-top:3px;">زره خاکستری-زغالی کلاسیک، نشان طلایی و شنل خفاشی</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;" id="wd-grid"></div>
+      <div style="display:flex;gap:5px;margin-bottom:7px;">
+        <button class="svc-btn" id="wd-pose-0" style="flex:1;padding:6px 4px;font-size:11px;">🧍 ایستاده</button>
+        <button class="svc-btn" id="wd-pose-1" style="flex:1;padding:6px 4px;font-size:11px;">🚶 راه‌رفتن</button>
+        <button class="svc-btn" id="wd-pose-2" style="flex:1;padding:6px 4px;font-size:11px;">🦇 پرواز شنل</button>
+      </div>
+      <label style="font-size:11px;color:#cbd5e1;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+        <span>چرخش ۳۶۰°:</span>
+        <input type="range" id="wd-spin" min="-180" max="180" value="0" step="1" style="flex:1;accent-color:#38bdf8;cursor:pointer;" />
+        <button class="cctv-cam-btn" id="wd-auto-btn" style="padding:3px 7px;font-size:10.5px;border-color:#38bdf8;">🔄 چرخش</button>
+      </label>
+      <div style="display:flex;gap:6px;">
+        <button class="svc-btn" id="wd-action-btn" style="flex:1.6;background:linear-gradient(135deg,#eab308,#b45309);border-color:#fef08a;color:#052e16;font-weight:900;">✓ همین لباس پوشیده است</button>
+        <button class="svc-btn" id="wd-walk-btn" style="flex:1;background:linear-gradient(135deg,#0284c7,#1d4ed8);border-color:#7dd3fc;">🚶 خروج</button>
+      </div>
+      <div class="svc-msg" id="wd-msg"></div>
+    </div>
+  </div>
+
+  <!-- پرده استراحت و خواب روی ابرکشتی -->
+  <div id="sleep-fade">
+    <div>
+      <div class="sf-moon" id="sf-icon">🌙</div>
+      <div class="sf-txt" id="sf-title">در حال استراحت روی تخت مستر ابرکشتی...</div>
+      <div class="sf-sub" id="sf-sub">صدای آرام موج‌های دریا · شارژ کامل انرژی</div>
+    </div>
+  </div>
+
+  <!-- نوار کنترل ناخدایی و حرکت ابرکشتی ۲ طبقه روی دریا (با دکمه‌های موس/لمس + کیبورد!) -->
+  <div class="house-hud" id="yacht-sail-hud" style="border-color:rgba(250,204,21,0.75);background:rgba(7,15,32,0.92);flex-wrap:wrap;justify-content:center;max-width:96vw;border-radius:18px;padding:7px 12px;gap:6px;">
+    <span style="color:#fde047;font-weight:900;font-size:12px;">⚓ ناخدای ابرکشتی</span>
+    <span id="yacht-sail-spd" style="color:#7dd3fc;font-weight:800;font-size:11.5px;min-width:96px;text-align:center;">0 گره · 0°</span>
+    <button class="cctv-cam-btn" id="ys-fwd" style="background:#0284c7;border-color:#7dd3fc;color:#fff;">⬆ جلو</button>
+    <button class="cctv-cam-btn" id="ys-rev">⬇ عقب</button>
+    <button class="cctv-cam-btn" id="ys-left">◀ چپ</button>
+    <button class="cctv-cam-btn" id="ys-right">راست ▶</button>
+    <button class="cctv-cam-btn" id="ys-stop" style="background:#7f1d1d;border-color:#fca5a5;">⏹ لنگر</button>
+    <button class="cctv-cam-btn" id="ys-turbo" style="background:#b45309;border-color:#fde047;">⚡ توربو</button>
+    <button class="cctv-cam-btn" id="ys-horn" style="background:linear-gradient(135deg,#eab308,#ca8a04);border-color:#fef08a;color:#0f172a;font-weight:900;">📯 بوق کشتی (H)</button>
+    <button class="cctv-cam-btn" id="ys-panel-btn">🛏️/💎 اتاق و خزانه</button>
+    <button class="cctv-cam-btn" id="ys-view-all">کل کشتی</button>
+    <button class="cctv-cam-btn" id="ys-view-1">طبقه ۱ (دلار و طلا)</button>
+    <button class="cctv-cam-btn" id="ys-view-2">طبقه ۲ (اتاق)</button>
+    <button class="cctv-cam-btn" id="ys-dock-btn">🔗 اسکله</button>
+    <button class="cctv-cam-btn exit" id="ys-exit-btn">✖ خروج</button>
+  </div>
+
+  <!-- صفحه‌کلید امنیتی رمز کرکره پارکینگ -->
+  <div class="svc-overlay" id="shutter-overlay">
+    <div class="svc-card pin-card" id="shutter-pin-card">
+      <div class="svc-head">
+        <h3>🔐 رمز کرکره پارکینگ</h3>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span class="svc-bal">🔒 ۴ رقمی</span>
+          <button class="pos-close" id="shutter-pin-close">✕</button>
+        </div>
+      </div>
+      <div style="font-size:11.5px;color:#cbd5e1;margin-bottom:4px;">برای باز کردن کرکره رمز ۴ رقمی را وارد کنید (رمز اشتباه = آژیر!)</div>
+      <div class="pin-display" id="shutter-pin-display">_ _ _ _</div>
+      <div class="pin-grid">
+        <button class="pin-key" data-digit="1">1</button>
+        <button class="pin-key" data-digit="2">2</button>
+        <button class="pin-key" data-digit="3">3</button>
+        <button class="pin-key" data-digit="4">4</button>
+        <button class="pin-key" data-digit="5">5</button>
+        <button class="pin-key" data-digit="6">6</button>
+        <button class="pin-key" data-digit="7">7</button>
+        <button class="pin-key" data-digit="8">8</button>
+        <button class="pin-key" data-digit="9">9</button>
+        <button class="pin-key del-key" id="shutter-pin-del">⌫</button>
+        <button class="pin-key" data-digit="0">0</button>
+        <button class="pin-key ok-key" id="shutter-pin-ok">✓</button>
+      </div>
+      <button class="pin-alarm-stop" id="shutter-alarm-stop">🔕 قطع آژیر</button>
+      <div class="svc-msg" id="shutter-pin-msg"></div>
+    </div>
+  </div>
+
+  <!-- پنل امنیتی ۲ مرحله‌ای در ویلا: مرحله ۱ آکاردیونی / مرحله ۲ کارت رمزی + رمز اختصاصی کارت -->
+  <div class="svc-overlay" id="house-door-overlay">
+    <div class="svc-card pin-card" id="hd-card-panel" style="width:min(360px,94vw);">
+      <div class="svc-head">
+        <h3>🛡 امنیت ۲ مرحله‌ای ویلا</h3>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span class="svc-bal">🔒 ۴ رقمی</span>
+          <button class="pos-close" id="hd-close">✕</button>
+        </div>
+      </div>
+
+      <!-- مرحله ۱: حفاظ آکاردیونی بیرونی -->
+      <div class="hd-stage">
+        <span>۱) حفاظ آکاردیونی: <strong id="hd-acc-state" class="st-lock">بسته</strong></span>
+        <button class="svc-btn" id="hd-acc-btn" style="flex:0 0 auto;min-width:0;padding:6px 10px;">↔️ باز کردن آکاردیونی</button>
+      </div>
+
+      <!-- مرحله ۲: درب ضدسرقت + کارت دسترسی هوشمند رمزی -->
+      <div class="hd-stage">
+        <span>۲) درب اصلی: <strong id="hd-door-state" class="st-lock">قفل (نیازمند کارت + رمز)</strong></span>
+        <button class="svc-btn" id="hd-door-lock-btn" style="flex:0 0 auto;min-width:0;padding:6px 10px;display:none;">🔒 قفل در</button>
+      </div>
+
+      <div class="hd-card-wrap" id="hd-rfid-card">
+        <div class="hd-chip"></div>
+        <div style="text-align:right;flex:1;">
+          <div style="font-size:11.5px;font-weight:900;">کارت هوشمند VIP ویلا</div>
+          <div style="font-size:10px;color:#cbd5e1;direction:ltr;text-align:right;">RFID •••• •••• (محافظت‌شده با رمز)</div>
+        </div>
+        <button class="hd-card-btn" id="hd-swipe-btn">💳 کشیدن کارت</button>
+      </div>
+
+      <div style="font-size:11px;color:#cbd5e1;margin-bottom:4px;" id="hd-step-hint">
+        ابتدا آکاردیونی را باز کنید و کارت را روی کارتخوان بکشید (حتی اگر کارت دست کسی بیفتد بدون رمز باز نمی‌شود).
+      </div>
+
+      <div class="pin-display" id="hd-pin-display">_ _ _ _</div>
+      <div class="pin-grid">
+        <button class="pin-key hd-digit" data-digit="1">1</button>
+        <button class="pin-key hd-digit" data-digit="2">2</button>
+        <button class="pin-key hd-digit" data-digit="3">3</button>
+        <button class="pin-key hd-digit" data-digit="4">4</button>
+        <button class="pin-key hd-digit" data-digit="5">5</button>
+        <button class="pin-key hd-digit" data-digit="6">6</button>
+        <button class="pin-key hd-digit" data-digit="7">7</button>
+        <button class="pin-key hd-digit" data-digit="8">8</button>
+        <button class="pin-key hd-digit" data-digit="9">9</button>
+        <button class="pin-key del-key" id="hd-pin-del">⌫</button>
+        <button class="pin-key hd-digit" data-digit="0">0</button>
+        <button class="pin-key ok-key" id="hd-pin-ok">✓</button>
+      </div>
+      <button class="pin-alarm-stop" id="hd-alarm-stop">🔕 قطع آژیر</button>
+      <div class="svc-msg" id="hd-msg"></div>
+    </div>
+  </div>
+
+  <!-- کنترل لمسی موبایل -->
+  <div class="touch-controls">
+    <div class="dpad">
+      <div></div>
+      <button class="tbtn" data-key="up">▲</button>
+      <div></div>
+      <button class="tbtn" data-key="left">◀</button>
+      <button class="tbtn" data-key="down">▼</button>
+      <button class="tbtn" data-key="right">▶</button>
+    </div>
+    <div class="t-actions">
+      <button class="tbtn" data-key="boost">🚀 توربو</button>
+      <button class="tbtn" data-key="jump">⤒ پرش</button>
+    </div>
+  </div>
+
+  <!-- اعلان ورود به منطقه تعاملی -->
+  <div class="zone-prompt" id="zone-prompt">
+    <div class="zp-info">
+      <strong id="zp-title">پروژه‌ها</strong>
+      <small id="zp-sub">کلید Enter را بزنید</small>
+    </div>
+    <button class="zp-btn" id="zp-open">مشاهده</button>
+  </div>
+
+  <!-- کارت خوش‌آمد اولیه -->
+  <div class="intro-banner" id="intro-banner">
+    <div class="intro-card">
+      <div class="car-emoji">🚙 🏎 🦇</div>
+      <h2>۵ ماشین، پارکینگ دوربین‌دار و تور داخل ویلا!</h2>
+      <p>
+        <b>جیپ آفرود، مسابقه‌ای شیک، بتمن MK-II، بنز AMG و جی‌کلاس G63</b> در پارکینگ ۵ جایگاهی با دوربین زنده (<b>C</b>) آماده‌اند! با <b>1–5</b> ماشین را عوض کن و با <b>V</b> برو داخل ویلا.
+      </p>
+      <div class="biome-preview-pills">
+        <span>🅿️ پارکینگ ۳ ماشین</span>
+        <span>🌲 جنگل</span>
+        <span>🏜 کویر و واحه</span>
+        <span>🌊 دریا و اسکله</span>
+      </div>
+      <button class="start-btn" id="start-btn">شروع رانندگی 🚀</button>
+    </div>
+  </div>
+
+  <!-- دستگاه کارتخوان تعاملی (POS) جایگاه سوخت ۱۱۰ -->
+  <div class="pos-overlay" id="pos-overlay">
+    <div class="pos-device" role="dialog" aria-label="کارتخوان جایگاه ۱۱۰">
+      <div class="pos-slot"></div>
+      <div class="pos-head">
+        <div class="pos-brand">
+          <strong>⛽ جایگاه سوخت ۱۱۰</strong>
+          <small>پایانه کارتخوان بانکی (POS)</small>
+        </div>
+        <button class="pos-close" id="pos-close" aria-label="بستن">×</button>
+      </div>
+      <div class="pos-screen">
+        <div class="pos-row"><span>مقدار بنزین زده‌شده:</span><strong id="pos-liters">0 لیتر</strong></div>
+        <div class="pos-row"><span>نرخ هر لیتر:</span><strong>۲,۰۰۰ تومان</strong></div>
+        <div class="pos-row"><span>موجودی کارت شما:</span><strong id="pos-balance">۵۰۰,۰۰۰ تومان</strong></div>
+        <div class="pos-row total"><span>مبلغ قابل پرداخت:</span><span id="pos-total">۰ تومان</span></div>
+        <div class="pos-status" id="pos-status">لطفاً کارت بانکی را بکشید یا پرداخت کنید</div>
+      </div>
+      <div class="pos-card-visual" id="pos-card-visual">
+        <div class="pos-chip"></div>
+        <div class="pos-card-num">6037 •••• •••• 1104</div>
+      </div>
+      <div class="pos-keypad" aria-hidden="true">
+        <div class="pos-key">1</div><div class="pos-key">2</div><div class="pos-key">3</div>
+        <div class="pos-key">4</div><div class="pos-key">5</div><div class="pos-key">6</div>
+        <div class="pos-key">7</div><div class="pos-key">8</div><div class="pos-key">9</div>
+        <div class="pos-key k-cancel">لغو</div><div class="pos-key">0</div><div class="pos-key k-ok">تأیید</div>
+      </div>
+      <div class="pos-actions">
+        <button class="pos-pay-btn" id="pos-pay-btn">💳 کشیدن کارت و پرداخت</button>
+        <button class="pos-topup-btn" id="pos-topup-btn">➕ شارژ رایگان کارت (+۵۰۰,۰۰۰ تومان)</button>
+      </div>
+      <div class="pos-receipt" id="pos-receipt">
+        <strong>رسید پرداخت · جایگاه ۱۱۰</strong>
+        <div id="pos-receipt-text"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال نمایش محتوای هر بخش -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal-box">
+      <button class="modal-close" id="modal-close" aria-label="بستن">×</button>
+      <span class="modal-tag" id="modal-tag">بخش</span>
+      <h3 id="modal-title">عنوان</h3>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       JavaScript — موتور رندر Pure WebGL، ارتفاع‌نگار سه‌بعدی (Heightmap)،
+       دریای مواج با فوم ساحلی، ۳ منطقه (جنگل، کویر، دریا) و فیزیک ۴×۴ آفرود
+       ========================================================= -->
+  <div id="drone-colors" style="position:fixed;right:10px;bottom:96px;z-index:24;display:flex;flex-direction:column;gap:6px;align-items:center;background:rgba(2,6,23,0.82);border:1px solid #334155;border-radius:14px;padding:8px;">
+    <div style="font-size:11px;color:#cbd5e1;font-weight:700;">🎨 رنگ</div>
+    <button data-color="auto" title="خودکار سبز ⇄ قرمز" style="width:26px;height:26px;border-radius:50%;border:2px solid #475569;cursor:pointer;padding:0;background:linear-gradient(135deg,#22c55e 50%,#ef4444 50%);color:#0f172a;font-weight:900;font-size:13px;">⇄</button>
+    <button data-color="#22c55e" title="سبز" style="width:26px;height:26px;border-radius:50%;border:2px solid #475569;cursor:pointer;padding:0;background:#22c55e;color:#0f172a;font-weight:900;font-size:13px;"></button>
+    <button data-color="#ef4444" title="قرمز" style="width:26px;height:26px;border-radius:50%;border:2px solid #475569;cursor:pointer;padding:0;background:#ef4444;color:#0f172a;font-weight:900;font-size:13px;"></button>
+    <button data-color="#3b82f6" title="آبی" style="width:26px;height:26px;border-radius:50%;border:2px solid #475569;cursor:pointer;padding:0;background:#3b82f6;color:#0f172a;font-weight:900;font-size:13px;"></button>
+    <button data-color="#facc15" title="طلایی" style="width:26px;height:26px;border-radius:50%;border:2px solid #475569;cursor:pointer;padding:0;background:#facc15;color:#0f172a;font-weight:900;font-size:13px;"></button>
+    <button data-color="#f8fafc" title="سفید" style="width:26px;height:26px;border-radius:50%;border:2px solid #475569;cursor:pointer;padding:0;background:#f8fafc;color:#0f172a;font-weight:900;font-size:13px;"></button>
+    <button data-color="#111827" title="مشکی" style="width:26px;height:26px;border-radius:50%;border:2px solid #475569;cursor:pointer;padding:0;background:#111827;color:#0f172a;font-weight:900;font-size:13px;"></button>
+    <button data-color="#a855f7" title="بنفش" style="width:26px;height:26px;border-radius:50%;border:2px solid #475569;cursor:pointer;padding:0;background:#a855f7;color:#0f172a;font-weight:900;font-size:13px;"></button>
+  </div>
+  <div id="drone-hint" style="display:none;position:fixed;bottom:70px;left:50%;transform:translateX(-50%);z-index:25;background:rgba(2,6,23,0.85);border:1px solid #22c55e;color:#e2e8f0;padding:8px 14px;border-radius:12px;font-size:12px;font-weight:700;white-space:nowrap;pointer-events:none;">🛸 پهپاد · W/S جلو-عقب · A/D چرخش · Space بالا · Shift پایین · دوباره 🛸 برای برگشت به خانه</div>
+  <script src="js/face-api.min.js?v=6"></script>
+  <script src="js/app.js?v=8"></script>
+  <script src="js/arcade.js?v=1"></script>
+  <script src="js/gala.js?v=1"></script>
+</body>
+</html>
